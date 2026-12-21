@@ -1,0 +1,8 @@
+add_executable(b2ex_sport_client b2ex_sport_client.cpp)
+target_link_libraries(b2ex_sport_client unitree_sdk2)
+
+add_executable(b2ex_sport_config_client b2ex_sport_config_client.cpp)
+target_link_libraries(b2ex_sport_config_client unitree_sdk2)
+
+add_executable(b2ex_stand_example b2ex_stand_example.cpp)
+target_link_libraries(b2ex_stand_example unitree_sdk2)

@@ -6,6 +6,7 @@ add_subdirectory(state_machine)
 
 add_subdirectory(go2)
 add_subdirectory(b2)
+add_subdirectory(b2ex)
 add_subdirectory(h1)
 add_subdirectory(g1)
 add_subdirectory(go2w)
