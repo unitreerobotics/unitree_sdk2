@@ -1,6 +1,11 @@
 # unitree_sdk2
 Unitree robot sdk version 2.
 
+### Target environment
+* OS  (Ubuntu 20.04 LTS)  
+* CPU  (aarch64 and x86_64)   
+* Runtime  (CycloneDDS version 0.10.2, prebuilt in thirdparty/) 
+
 ### Prebuild environment
 * OS  (Ubuntu 20.04 LTS)  
 * CPU  (aarch64 and x86_64)   
