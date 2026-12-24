@@ -16,12 +16,26 @@ namespace h2 {
 
 inline bool bad_orientation(const unitree_hg::msg::dds_::LowState_& lowstate,
                             float limit_angle = 1.0f) {
-  const auto& imu = lowstate.imu_state();
-  Eigen::Quaternionf quat(imu.quaternion()[0], imu.quaternion()[1],
-                          imu.quaternion()[2], imu.quaternion()[3]);
+  const auto& q = lowstate.imu_state().quaternion();
+  if (!std::isfinite(q[0]) || !std::isfinite(q[1]) ||
+      !std::isfinite(q[2]) || !std::isfinite(q[3])) {
+    return true;
+  }
+  Eigen::Quaternionf quat(q[0], q[1], q[2], q[3]);
+  const float norm = quat.norm();
+  if (!std::isfinite(norm)) {
+    return true;
+  }
+  if (norm > 0.0f) {
+    quat.coeffs() /= norm;
+  }
   const Eigen::Vector3f projected_gravity_b =
       quat.conjugate() * Eigen::Vector3f(0, 0, -1);
-  return std::fabs(std::acos(-projected_gravity_b[2])) > limit_angle;
+  if (!std::isfinite(projected_gravity_b[2])) {
+    return true;
+  }
+  const float cos_angle = std::clamp(-projected_gravity_b[2], -1.0f, 1.0f);
+  return std::acos(cos_angle) > limit_angle;
 }
 
 inline bool joint_vel_out_of_limit(
@@ -66,11 +80,18 @@ inline bool low_battery(const unitree_hg::msg::dds_::BmsState_& bms_state,
 }
 
 inline bool lost_connection(
-    unitree::robot::ChannelSubscriberPtr<unitree_hg::msg::dds_::LowState_>& subscriber,
+    const unitree::robot::ChannelSubscriberPtr<unitree_hg::msg::dds_::LowState_>&
+        subscriber,
     int64_t timeout_ms = 1000) {
+  if (!subscriber) {
+    return true;
+  }
+  const int64_t last_time = subscriber->GetLastDataAvailableTime();
+  if (last_time < 0) {
+    return true;
+  }
   const auto now = unitree::common::GetCurrentMonotonicTimeNanosecond();
-  const auto elapsed_ms =
-      (now - subscriber->GetLastDataAvailableTime()) / 1e6;
+  const auto elapsed_ms = (now - last_time) / 1e6;
   return elapsed_ms > timeout_ms;
 }
 
