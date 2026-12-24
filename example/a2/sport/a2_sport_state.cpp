@@ -38,7 +38,8 @@ public:
 
         std::cout << "Position: " << state.position()[0] << ", " << state.position()[1] << ", " << state.position()[2] << std::endl;
         std::cout << "Velocity: " << state.velocity()[0] << ", " << state.velocity()[1] << ", " << state.velocity()[2] << std::endl;
-        std::cout << "Mode: " << FSM_STATE_STR[int(state.mode())] << std::endl;
+        const size_t mode = state.mode();
+        std::cout << "Mode: " << (mode < FSM_STATE_STR.size() ? FSM_STATE_STR[mode] : "UNKNOWN(" + std::to_string(mode) + ")") << std::endl;
         std::cout << "Progress: " << state.progress() << std::endl;
 
         // std::cout << "IMU rpy: " << state.imu_state().rpy()[0] << ", " << state.imu_state().rpy()[1] << ", " << state.imu_state().rpy()[2] << std::endl;
